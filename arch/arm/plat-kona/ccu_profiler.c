@@ -132,7 +132,7 @@ static int ccu_prof_init(struct profiler *profiler)
 
 	profiler_dbg("%s\n", __func__);
 
-	if (!ccu_profiler)
+	if (!ccu_profiler || !ccu_profiler->ccu_clk)
 		return -EINVAL;
 	ccu_clk = ccu_profiler->ccu_clk;
 	ccu_reset_write_access_enable(ccu_clk, true);
@@ -153,7 +153,7 @@ static int ccu_prof_start(struct profiler *profiler, int start)
 	int err = 0;
 
 	profiler_dbg("%s\n", __func__);
-	if (!ccu_profiler)
+	if (!ccu_profiler || !ccu_profiler->ccu_clk)
 		return -EINVAL;
 
 	ccu_clk = ccu_profiler->ccu_clk;
@@ -188,7 +188,7 @@ static int ccu_prof_status(struct profiler *profiler)
 	struct ccu_clk *ccu_clk;
 	u32 reg;
 
-	if (!ccu_profiler)
+	if (!ccu_profiler || !ccu_profiler->ccu_clk)
 		return -EINVAL;
 	ccu_clk = ccu_profiler->ccu_clk;
 	ccu_write_access_enable(ccu_clk, true);
@@ -207,7 +207,7 @@ static int ccu_prof_get_counter(struct profiler *profiler,
 	struct ccu_clk *ccu_clk;
 	u32 reg;
 
-	if (!ccu_profiler)
+	if (!ccu_profiler || !ccu_profiler->ccu_clk)
 		return -EINVAL;
 	*overflow = 0;
 	ccu_clk = ccu_profiler->ccu_clk;
@@ -258,7 +258,7 @@ int ccu_prof_set_prof_type(struct ccu_profiler *ccu_profiler,
 
 	profiler_dbg("%s\n", __func__);
 
-	if (!ccu_profiler)
+	if (!ccu_profiler || !ccu_profiler->ccu_clk)
 		return -EINVAL;
 	if ((counter_type <= CCU_PROF_NONE) ||
 		(counter_type > CCU_PROF_ALWAYS_ON))
@@ -814,6 +814,10 @@ static int ccu_profiler_start(struct profiler *profiler, void *data)
 	}
 	ccu_profiler = container_of(profiler, struct ccu_profiler,
 						profiler);
+	if (!ccu_profiler->ccu_clk) {
+		ret = -EINVAL;
+		goto err;
+	}
 	param =	(struct ccu_prof_parameter *)data;
 
 	switch (param->count_type) {
