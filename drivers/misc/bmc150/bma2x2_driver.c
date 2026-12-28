@@ -6284,7 +6284,7 @@ static int bma2x2_probe(struct i2c_client *client,
 #if defined (CONFIG_SENSORS_BMC150)
 	dev->name = SENSOR_NAME;
 #else
-	dev->name = "accelerometer_sensor";
+	dev->name = SENSOR_NAME;
 #endif
 	dev->id.bustype = BUS_I2C;
 
