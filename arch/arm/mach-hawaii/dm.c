@@ -294,19 +294,19 @@ static int panic_event(struct notifier_block *this, unsigned long event,
 
 	if (panic_done)
 		return 0;
+	panic_done = 1;
 
 	pr_info("-- Dump PROC_CLK registers --\n");
 
 	pr_info("[0x3FE00000]: %8x\n", readl(KONA_PROC_CLK_VA));
 
-	for (i = 0; i < ARRAY_SIZE(proc_clk_regs); )
+	for (i = 0; i + 3 < ARRAY_SIZE(proc_clk_regs); i += 4)
 		pr_info("[%x]: %8x %8x %8x %8x\n",
 				proc_clk_regs[i],
-				readl(proc_clk_regs[i++]),
-				readl(proc_clk_regs[i++]),
-				readl(proc_clk_regs[i++]),
-				readl(proc_clk_regs[i++]));
-	panic_done = 1;
+				readl(proc_clk_regs[i]),
+				readl(proc_clk_regs[i + 1]),
+				readl(proc_clk_regs[i + 2]),
+				readl(proc_clk_regs[i + 3]));
 	return 0;
 }
 
