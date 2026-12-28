@@ -115,6 +115,7 @@ endif
 # Need -Uarm for gcc < 3.x
 KBUILD_CFLAGS	+=$(CFLAGS_ABI) $(CFLAGS_THUMB2) $(arch-y) $(tune-y) $(call cc-option,-mshort-load-bytes,$(call cc-option,-malignment-traps,)) -Uarm
 KBUILD_AFLAGS	+=$(CFLAGS_ABI) $(AFLAGS_THUMB2) $(arch-y) $(tune-y) -include asm/unified.h
+CFLAGS_MODULE	+=-fno-pic
 
 ifeq ($(CONFIG_VFP),y)
 ifeq ($(CONFIG_VFPv3),y)
